@@ -1,0 +1,242 @@
+{
+  "platform": "comc",
+  "operationCount": 3,
+  "operationIds": [
+    "comc-categories",
+    "comc-listing",
+    "comc-search"
+  ],
+  "methods": {
+    "categories": "comc-categories",
+    "listing": "comc-listing",
+    "search": "comc-search"
+  },
+  "operations": {
+    "comc-categories": {
+      "id": "comc-categories",
+      "method": "GET",
+      "path": "/comc/categories",
+      "pathParams": [],
+      "queryParams": [],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "comc-listing": {
+      "id": "comc-listing",
+      "method": "GET",
+      "path": "/comc/listing",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "handle",
+          "in": "query",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Required. The handle from a comc_search result (or the equivalent comc.com card URL path).",
+          "in": "query",
+          "name": "handle",
+          "required": true,
+          "type": "string",
+          "x-example": "Cards/Football/2021/Panini_Absolute_-_Base_-_Red/36/Josh_Allen/17779360"
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    },
+    "comc-search": {
+      "id": "comc-search",
+      "method": "GET",
+      "path": "/comc/search",
+      "pathParams": [],
+      "queryParams": [
+        {
+          "name": "category",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "query",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "r",
+            "c",
+            "o",
+            "n",
+            "b",
+            "h",
+            "l",
+            "d",
+            "p",
+            "q",
+            "s",
+            "m",
+            "e"
+          ]
+        },
+        {
+          "name": "attributes",
+          "in": "query",
+          "type": "string"
+        },
+        {
+          "name": "condition",
+          "in": "query",
+          "type": "string",
+          "enum": [
+            "aUngraded",
+            "aGraded",
+            "aAftermarketAuto",
+            "aAfterAutoGraded"
+          ]
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "type": "integer"
+        },
+        {
+          "name": "page_size",
+          "in": "query",
+          "type": "integer",
+          "enum": [
+            "6",
+            "8",
+            "10",
+            "12",
+            "14",
+            "15",
+            "16",
+            "18",
+            "20",
+            "24",
+            "30",
+            "40",
+            "50",
+            "64",
+            "100"
+          ]
+        }
+      ],
+      "bodyParam": null,
+      "bodyRequired": false,
+      "params": [
+        {
+          "description": "Optional. One of comc_categories' slug values. Omit to search all categories.",
+          "in": "query",
+          "name": "category",
+          "type": "string",
+          "x-example": "Baseball"
+        },
+        {
+          "description": "Optional free-text search query.",
+          "in": "query",
+          "name": "query",
+          "type": "string",
+          "x-example": "mike trout"
+        },
+        {
+          "description": "Optional. Allowed values: r (Recently Added, default), c (Card #), o (Oldest), n (Newest), b (Highest SRP), h (Highest Price), l (Lowest Price), d (Biggest Discount), p (Highest Percent Off), q (Print Run), s (Least in Stock), m (Most in Stock), e (Ending Soonest).",
+          "enum": [
+            "r",
+            "c",
+            "o",
+            "n",
+            "b",
+            "h",
+            "l",
+            "d",
+            "p",
+            "q",
+            "s",
+            "m",
+            "e"
+          ],
+          "in": "query",
+          "name": "sort",
+          "type": "string",
+          "x-example": "r"
+        },
+        {
+          "description": "Optional, comma-separated. Allowed values: AUTO (Autographed), HOF (Hall of Fame), MEM (Memorabilia), PRC (Pre-Rookie Card), RC (Rookie Card), RR (Rookie Related), RY (Rookie Year), SN (Serial Numbered).",
+          "in": "query",
+          "name": "attributes",
+          "type": "string",
+          "x-example": "RC,AUTO"
+        },
+        {
+          "description": "Optional. Allowed values: aUngraded (Ungraded), aGraded (Graded), aAftermarketAuto (Aftermarket Auto), aAfterAutoGraded (Aftermarket Auto Graded).",
+          "enum": [
+            "aUngraded",
+            "aGraded",
+            "aAftermarketAuto",
+            "aAfterAutoGraded"
+          ],
+          "in": "query",
+          "name": "condition",
+          "type": "string",
+          "x-example": "aGraded"
+        },
+        {
+          "description": "1-based page, default 1.",
+          "in": "query",
+          "name": "page",
+          "type": "integer",
+          "x-example": 1
+        },
+        {
+          "description": "Optional. Allowed values: 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 30, 40, 50, 64, 100. Omit to use COMC's own default.",
+          "enum": [
+            6,
+            8,
+            10,
+            12,
+            14,
+            15,
+            16,
+            18,
+            20,
+            24,
+            30,
+            40,
+            50,
+            64,
+            100
+          ],
+          "in": "query",
+          "name": "page_size",
+          "type": "integer",
+          "x-example": 20
+        }
+      ],
+      "produces": [
+        "application/json"
+      ],
+      "security": [
+        "ApiKeyAuth"
+      ]
+    }
+  }
+}

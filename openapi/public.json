@@ -1,0 +1,517 @@
+{
+  "basePath": "/api/v1",
+  "definitions": {
+    "app.Response": {
+      "description": "The Response struct is used for wrapping the API response with a code, message, and data.",
+      "properties": {
+        "code": {
+          "description": "Code is the HTTP status code or a custom code used to indicate the result of the request\n@example 200",
+          "type": "integer"
+        },
+        "data": {
+          "description": "Data is the response data (can be any object or null)\n@example {\"id\": 1, \"name\": \"John Doe\"}"
+        },
+        "msg": {
+          "description": "Msg is the message that describes the result of the request\n@example \"Request successful\""
+        }
+      },
+      "type": "object"
+    },
+    "comc.CardSummary": {
+      "properties": {
+        "card_number": {
+          "type": "string"
+        },
+        "grade_label": {
+          "description": "GradeLabel is COMC's own grader+grade+label string when the card is\ngraded, e.g. \"PSA 10 GEM MT\" -- empty for ungraded cards.",
+          "type": "string"
+        },
+        "handle": {
+          "description": "Handle is the relative path identifying this card+grade combination,\ne.g. \"Cards/Baseball/2021/Topps_Chrome_-_Base_-_Red_Wave_Refractor/84/Nolan_Arenado/17500366/Graded/PSA/10\".\nPass verbatim as comc_listing's handle param.",
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "price": {
+          "description": "Price is the price COMC's own search/category grid displays for this\nrow. Best-effort labeled: COMC's grid shows one price per card+grade\nrow aggregating potentially several sellers' listings (see\nListingResponse), and this pass could not live-confirm whether it is\nalways the lowest current listing -- treat it as COMC's own\nrepresentative price for the row, not a guaranteed minimum.",
+          "type": "number"
+        },
+        "print_run": {
+          "description": "PrintRun is a serial/print-run suffix when present, e.g. \"#/5\".",
+          "type": "string"
+        },
+        "set_description": {
+          "description": "SetDescription is COMC's own descriptive text for the set/base/parallel\ncombination as a single string (e.g. \"Topps Chrome - [Base] - Red Wave\nRefractor\") -- deliberately not further split into separate set/base/\nparallel fields, since set names themselves routinely contain dashes\nand brackets, making that split unreliable to do generically.",
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "year": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "comc.CategoriesResponse": {
+      "properties": {
+        "categories": {
+          "items": {
+            "$ref": "#/definitions/comc.Category"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "comc.Category": {
+      "properties": {
+        "kind": {
+          "description": "Kind groups the taxonomy the same way COMC's own nav does: sports,\ntrading, gaming, or comics.",
+          "example": "sports",
+          "type": "string"
+        },
+        "name": {
+          "example": "Baseball Cards",
+          "type": "string"
+        },
+        "slug": {
+          "description": "Slug is the exact path segment COMC's own site uses, e.g. \"Baseball\",\n\"Non-Sports\", \"Star Wars\" (a literal space, not a dash -- COMC's own\nURL encodes it as %20).",
+          "example": "Baseball",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "comc.ListingItem": {
+      "properties": {
+        "item_id": {
+          "type": "integer"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "owner_url": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "comc.ListingResponse": {
+      "properties": {
+        "card_number": {
+          "type": "string"
+        },
+        "grade_label": {
+          "type": "string"
+        },
+        "handle": {
+          "type": "string"
+        },
+        "image_url": {
+          "type": "string"
+        },
+        "listings": {
+          "items": {
+            "$ref": "#/definitions/comc.ListingItem"
+          },
+          "type": "array"
+        },
+        "parallels": {
+          "items": {
+            "$ref": "#/definitions/comc.Parallel"
+          },
+          "type": "array"
+        },
+        "set_description": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "total_listings": {
+          "type": "integer"
+        },
+        "year": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "comc.Parallel": {
+      "properties": {
+        "for_sale_count": {
+          "type": "integer"
+        },
+        "handle": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "description": "Price is 0 and SoldOut is true when the parallel has no current\nlistings (COMC displays \"$0.00\" with a \"soldout\" marker in that case\nrather than omitting the row).",
+          "type": "number"
+        },
+        "sold_out": {
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "comc.SearchResponse": {
+      "properties": {
+        "cards": {
+          "items": {
+            "$ref": "#/definitions/comc.CardSummary"
+          },
+          "type": "array"
+        },
+        "category": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "page_size": {
+          "type": "integer"
+        },
+        "query": {
+          "type": "string"
+        },
+        "total_count": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "comc.categoriesResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/comc.CategoriesResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "comc.listingResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/comc.ListingResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "comc.searchResponseDoc": {
+      "properties": {
+        "code": {
+          "example": 200,
+          "type": "integer"
+        },
+        "data": {
+          "$ref": "#/definitions/comc.SearchResponse"
+        },
+        "msg": {
+          "example": "OK",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "host": "api.crawlora.net",
+  "info": {
+    "contact": {
+      "email": "support@crawlora.net",
+      "name": "API Support",
+      "url": "https://crawlora.net"
+    },
+    "description": "Crawlora is a hosted web-data and SERP API: call documented REST endpoints and get normalized JSON instead of HTML to parse — across search/SERP, maps and local, e-commerce, app stores, social, media and finance. One API key; Crawlora runs the proxy rotation, headless browsers and parsing behind the scenes. Billed pay-on-success: charged only on a successful 2xx response, 1-10 credits per call, with a free tier of 2,000 credits per month and no card. A hosted MCP server (mcp.crawlora.net/mcp) exposes the same catalog as agent tools. Search endpoints accept `q` as a universal alias for whichever search-term parameter they document (`query`, `term`, `keyword`, or Amazon's `k`), so one parameter name works across the whole catalog; an explicitly supplied documented name always wins.",
+    "license": {
+      "name": "Crawlora Terms of Service",
+      "url": "https://crawlora.net/terms"
+    },
+    "termsOfService": "https://crawlora.net/terms",
+    "title": "Crawlora API",
+    "version": "1.2",
+    "x-logo": {
+      "altText": "Crawlora",
+      "backgroundColor": "#FFFFFF",
+      "url": "https://raw.githubusercontent.com/Crawlora-org/crawlora-mcp/main/assets/logo-400x400.png"
+    }
+  },
+  "paths": {
+    "/comc/categories": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns COMC's (comc.com) closed, top-level category/sport taxonomy -- the discovery endpoint for the search endpoint's `category` param. Every slug is the exact path segment comc.com's own site uses.",
+        "operationId": "comc-categories",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/comc.categoriesResponseDoc"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List COMC categories",
+        "tags": [
+          "comc"
+        ]
+      }
+    },
+    "/comc/listing": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns one card+grade combination's full detail from COMC (comc.com): card identity and every seller's individual for-sale copy (owner, item id, price). handle is the value returned by comc_search's CardSummary.handle field (or the equivalent comc.com card URL path).",
+        "operationId": "comc-listing",
+        "parameters": [
+          {
+            "description": "Required. The handle from a comc_search result (or the equivalent comc.com card URL path).",
+            "in": "query",
+            "name": "handle",
+            "required": true,
+            "type": "string",
+            "x-example": "Cards/Football/2021/Panini_Absolute_-_Base_-_Red/36/Josh_Allen/17779360"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/comc.listingResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get COMC card listing detail",
+        "tags": [
+          "comc"
+        ]
+      }
+    },
+    "/comc/search": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Searches or browses COMC's (comc.com) live consignment marketplace for graded and ungraded trading cards. Each result row is a distinct card+grade combination (COMC's own category/search grid aggregates every seller's copy under one row); chain a row's handle into the listing endpoint for the per-seller breakdown. At least one of category or query is typically useful, but both are optional -- omitting both searches all categories.",
+        "operationId": "comc-search",
+        "parameters": [
+          {
+            "description": "Optional. One of comc_categories' slug values. Omit to search all categories.",
+            "in": "query",
+            "name": "category",
+            "type": "string",
+            "x-example": "Baseball"
+          },
+          {
+            "description": "Optional free-text search query.",
+            "in": "query",
+            "name": "query",
+            "type": "string",
+            "x-example": "mike trout"
+          },
+          {
+            "description": "Optional. Allowed values: r (Recently Added, default), c (Card #), o (Oldest), n (Newest), b (Highest SRP), h (Highest Price), l (Lowest Price), d (Biggest Discount), p (Highest Percent Off), q (Print Run), s (Least in Stock), m (Most in Stock), e (Ending Soonest).",
+            "enum": [
+              "r",
+              "c",
+              "o",
+              "n",
+              "b",
+              "h",
+              "l",
+              "d",
+              "p",
+              "q",
+              "s",
+              "m",
+              "e"
+            ],
+            "in": "query",
+            "name": "sort",
+            "type": "string",
+            "x-example": "r"
+          },
+          {
+            "description": "Optional, comma-separated. Allowed values: AUTO (Autographed), HOF (Hall of Fame), MEM (Memorabilia), PRC (Pre-Rookie Card), RC (Rookie Card), RR (Rookie Related), RY (Rookie Year), SN (Serial Numbered).",
+            "in": "query",
+            "name": "attributes",
+            "type": "string",
+            "x-example": "RC,AUTO"
+          },
+          {
+            "description": "Optional. Allowed values: aUngraded (Ungraded), aGraded (Graded), aAftermarketAuto (Aftermarket Auto), aAfterAutoGraded (Aftermarket Auto Graded).",
+            "enum": [
+              "aUngraded",
+              "aGraded",
+              "aAftermarketAuto",
+              "aAfterAutoGraded"
+            ],
+            "in": "query",
+            "name": "condition",
+            "type": "string",
+            "x-example": "aGraded"
+          },
+          {
+            "description": "1-based page, default 1.",
+            "in": "query",
+            "name": "page",
+            "type": "integer",
+            "x-example": 1
+          },
+          {
+            "description": "Optional. Allowed values: 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 30, 40, 50, 64, 100. Omit to use COMC's own default.",
+            "enum": [
+              6,
+              8,
+              10,
+              12,
+              14,
+              15,
+              16,
+              18,
+              20,
+              24,
+              30,
+              40,
+              50,
+              64,
+              100
+            ],
+            "in": "query",
+            "name": "page_size",
+            "type": "integer",
+            "x-example": 20
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/comc.searchResponseDoc"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/app.Response"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Search COMC card listings",
+        "tags": [
+          "comc"
+        ]
+      }
+    }
+  },
+  "schemes": [
+    "https"
+  ],
+  "securityDefinitions": {
+    "ApiKeyAuth": {
+      "in": "header",
+      "name": "x-api-key",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "tags": [
+    {
+      "name": "comc"
+    }
+  ]
+}
